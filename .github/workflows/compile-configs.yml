@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Set up node
-        uses: actions/setup-node@v7.0.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: 20
       - name: Cache pip
@@ -37,7 +37,7 @@ jobs:
           path: ~/.platformio
           key: ${{ runner.os }}-${{ hashFiles('**/lockfiles') }}
       - name: Select Python 3.13
-        uses: actions/setup-python@v7.0.0
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.13"
       - name: Install PlatformIO
@@ -97,7 +97,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Set up node
-        uses: actions/setup-node@v7.0.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: 20
       - name: Cache pip
@@ -113,7 +113,7 @@ jobs:
           path: ~/.platformio
           key: ${{ runner.os }}-${{ hashFiles('**/lockfiles') }}
       - name: Select Python 3.13
-        uses: actions/setup-python@v7.0.0
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.13"
       - name: Install PlatformIO
@@ -191,7 +191,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Set up node
-        uses: actions/setup-node@v7.0.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: 20
       - name: Cache pip
@@ -207,7 +207,7 @@ jobs:
           path: ~/.platformio
           key: ${{ runner.os }}-${{ hashFiles('**/lockfiles') }}
       - name: Select Python 3.13
-        uses: actions/setup-python@v7.0.0
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.13"
       - name: Install PlatformIO
@@ -317,7 +317,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Set up node
-        uses: actions/setup-node@v7.0.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: 20
       - name: Cache pip
@@ -333,7 +333,7 @@ jobs:
           path: ~/.platformio
           key: ${{ runner.os }}-${{ hashFiles('**/lockfiles') }}
       - name: Select Python 3.13
-        uses: actions/setup-python@v7.0.0
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.13"
       - name: Install PlatformIO
@@ -450,7 +450,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Set up node
-        uses: actions/setup-node@v7.0.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: 20
       - name: Cache pip
@@ -466,7 +466,7 @@ jobs:
           path: ~/.platformio
           key: ${{ runner.os }}-${{ hashFiles('**/lockfiles') }}
       - name: Select Python 3.13
-        uses: actions/setup-python@v7.0.0
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.13"
       - name: Install PlatformIO
@@ -583,7 +583,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Set up node
-        uses: actions/setup-node@v7.0.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: 20
       - name: Cache pip
@@ -599,7 +599,7 @@ jobs:
           path: ~/.platformio
           key: ${{ runner.os }}-${{ hashFiles('**/lockfiles') }}
       - name: Select Python 3.13
-        uses: actions/setup-python@v7.0.0
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.13"
       - name: Install PlatformIO
@@ -681,7 +681,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Set up node
-        uses: actions/setup-node@v7.0.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: 20
       - name: Cache pip
@@ -697,7 +697,7 @@ jobs:
           path: ~/.platformio
           key: ${{ runner.os }}-${{ hashFiles('**/lockfiles') }}
       - name: Select Python 3.13
-        uses: actions/setup-python@v7.0.0
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.13"
       - name: Install PlatformIO
@@ -758,7 +758,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Set up node
-        uses: actions/setup-node@v7.0.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: 20
       - name: Cache pip
@@ -774,7 +774,7 @@ jobs:
           path: ~/.platformio
           key: ${{ runner.os }}-${{ hashFiles('**/lockfiles') }}
       - name: Select Python 3.13
-        uses: actions/setup-python@v7.0.0
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.13"
       - name: Install PlatformIO
@@ -853,7 +853,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Set up node
-        uses: actions/setup-node@v7.0.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: 20
       - name: Cache pip
@@ -869,7 +869,7 @@ jobs:
           path: ~/.platformio
           key: ${{ runner.os }}-${{ hashFiles('**/lockfiles') }}
       - name: Select Python 3.13
-        uses: actions/setup-python@v7.0.0
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.13"
       - name: Install PlatformIO
@@ -971,7 +971,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Set up node
-        uses: actions/setup-node@v7.0.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: 20
       - name: Cache pip
@@ -987,7 +987,7 @@ jobs:
           path: ~/.platformio
           key: ${{ runner.os }}-${{ hashFiles('**/lockfiles') }}
       - name: Select Python 3.13
-        uses: actions/setup-python@v7.0.0
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.13"
       - name: Install PlatformIO
