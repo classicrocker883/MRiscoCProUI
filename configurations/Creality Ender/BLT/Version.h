@@ -28,7 +28,7 @@
 /**
  * Marlin release version identifier
  */
-#define SHORT_BUILD_VERSION "2.1.3h-11"
+#define SHORT_BUILD_VERSION "2.1.3h-12"
 
 /**
  * Verbose version identifier which should contain a reference to the location

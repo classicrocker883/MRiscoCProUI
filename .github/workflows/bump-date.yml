@@ -22,12 +22,12 @@ jobs:
     timeout-minutes: 15
 
     steps:
-      - name: Check out 2026-November
+      - name: Check out 2026-December
         uses: actions/checkout@v7.0.1
         with:
-          ref: 2026-November
+          ref: 2026-December
 
-      - name: Bump Date (2026-November)
+      - name: Bump Date (2026-December)
         run: |
           if [[ ! "$( git log -1 --pretty=%B )" =~ ^\[cron\] ]]; then
             shopt -s globstar && \
