@@ -694,6 +694,8 @@
   #include "stm32f1/pins_ORCA_3D_SPRINGER.h"        // STM32F1                              env:STM32F103VC_orca3d
 #elif MB(ATOMSTACK_FB5_V2)
   #include "stm32f1/pins_ATOMSTACK_FB5_V2.h"        // STM32F1                              env:STM32F103RC_atomstack
+#elif MB(ZORTRAX_M200)
+  #include "stm32f1/pins_ZORTRAX_M200.h"            // STM32F1                              env:STM32F103VC_zortrax_m200
 
 //
 // ARM Cortex-M4F
@@ -838,6 +840,12 @@
   #include "stm32f4/pins_LDO_LEVIATHAN.h"           // STM32F4                              env:LDO_LEVIATHAN env:LDO_LEVIATHAN_no_bootloader env:LDO_LEVIATHAN_katapult
 #elif MB(CREALITY_V24S1_200)
   #include "stm32f4/pins_CREALITY_V24S1_200.h"      // STM32F4                              env:STM32F401RC_creality
+#elif MB(LANGGO407_V1)
+  #include "stm32f4/pins_LANGGO407_V1.h"            // STM32F4                              env:LANGGO407ZE
+#elif MB(LANGGO407_V2)
+  #include "stm32f4/pins_LANGGO407_V2.h"            // STM32F4                              env:LANGGO407ZE
+#elif MB(LANGGO407_V3)
+  #include "stm32f4/pins_LANGGO407_V3.h"            // STM32F4                              env:LANGGO407ZE
 
 //
 // Other ARM Cortex-M4

@@ -113,12 +113,31 @@ void MarlinHAL::init() {
   #endif
 }
 
+// HAL board init, called after serial is started
+void MarlinHAL::init_board() {
+  // F_CPU is set by the build, but the real clock is set at runtime by SystemClock_Config
+  if (SystemCoreClock != uint32_t(F_CPU))
+    SERIAL_WARN_MSG("F_CPU is ", uint32_t(F_CPU), " but the CPU clock is ", SystemCoreClock);
+}
+
 // HAL idle task
 void MarlinHAL::idletask() {
   #if HAS_SHARED_MEDIA
     // Stm32duino currently doesn't have a "loop/idle" method
     CDC_resume_receive();
     CDC_continue_transmit();
+  #endif
+
+  #if ALL(SERIAL_DMA, EMERGENCY_PARSER)
+    // The DMA receive buffers are only examined when polled. Do it here
+    // so the emergency parser gets its data while the command queue is full.
+    (void)MYSERIAL1.available();
+    #if NUM_SERIAL > 1
+      (void)MYSERIAL2.available();
+    #endif
+    #if NUM_SERIAL > 2
+      (void)MYSERIAL3.available();
+    #endif
   #endif
 }
 

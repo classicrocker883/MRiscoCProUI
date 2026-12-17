@@ -17,16 +17,33 @@
  *
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ */
+#pragma once
+
+/**
+ * Langgo407 V3 (F4Z_MC, ver3.0 and later) - STM32F407ZE
+ * Mingda Magician X2 series
+ *
+ * Same as V2 except for the probe pins, and a second Z endstop.
  */
 
-#ifdef ARDUINO_ARCH_AT32
+#define BOARD_INFO_NAME "F4Z_MC v3.0"
 
-#include "../../../inc/MarlinConfig.h"
+//
+// Servos
+//
+#define SERVO0_PIN                          PA4   // BLTouch
+#define CALIB_PIN                           PA4   // (unused)
 
-#if ENABLED(EEPROM_I2C) || ENABLED(EEPROM_SPI)
+//
+// Z Probe
+//
+#define Z_MIN_PROBE_PIN                     PD6
 
-  // I2C/SPI EEPROM emulation
-  // AT32 uses Wire library for I2C (already available in Arduino core)
+//
+// Limit Switches
+//
+#define Z2_STOP_PIN                         PD3
 
-#endif // EEPROM_I2C || EEPROM_SPI
-#endif // ARDUINO_ARCH_AT32
+#include "pins_LANGGO407_V2.h"

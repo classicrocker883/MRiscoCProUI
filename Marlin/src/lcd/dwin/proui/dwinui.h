@@ -84,6 +84,7 @@
 #define ICON_PhySet           ICON_PrintSize
 #define ICON_PIDNozzle        ICON_HotendTemp
 #define ICON_PIDBed           ICON_BedTemp
+#define ICON_PIDChamber       ICON_PIDBed  // No chamber icon in the DWIN icon set
 #define ICON_PIDCycles        ICON_ResetEEPROM
 #define ICON_PIDValue         ICON_Contact
 #define ICON_PrintStats       ICON_PrintTime

@@ -57,7 +57,6 @@
   #include "../bedlevel/bedlevel.h"
 #endif
 #include "../pause.h"
-#include "../../libs/stopwatch.h"
 
 // As of FW 3.12 we only support building the FW with only one extruder, all the multi-extruder infrastructure will be removed.
 // Saves at least 800B of code size
@@ -171,8 +170,9 @@ namespace MMU3 {
     switch (lastErrorCode) {
       case ErrorCode::HOMING_SELECTOR_FAILED:
       case ErrorCode::HOMING_IDLER_FAILED: {
-        // Prompt a menu for different values
-        tuneIdlerStallguardThreshold();
+        // Prompt a menu for different values. Reading the register needs the MMU protocol to
+        // keep running, which it cannot do from here (inside mmu_loop). manage_response() does it.
+        tunePending = true;
         break;
       }
       default: break;
@@ -205,12 +205,27 @@ namespace MMU3 {
   void MMU3::powerOff() { power_off(); }
   void MMU3::powerOn()  { power_on(); }
 
+  /**
+   * Read or write a register and wait for the MMU to answer. Unlike manage_response() this
+   * also works while the MMU is in an error state, where the answer never ends a command.
+   * Call it outside of mmu_loop(), which doesn't run recursively.
+   */
+  bool MMU3::accessRegister(const uint8_t address, const bool write, const uint16_t data) {
+    logic.registerAccessDone = false;
+    if (write) logic.writeRegister(address, data); else logic.readRegister(address);
+
+    const millis_t timeout = millis() + 3000UL;
+    while (!logic.registerAccessDone) {
+      if (ELAPSED(millis(), timeout)) return false;
+      safe_delay_keep_alive(0); // calls logicStep()
+    }
+    return true;
+  }
+
   bool MMU3::readRegister(uint8_t address) {
     if (!waitForMMUReady()) return false;
 
-    do {
-      logic.readRegister(address); // we may signal the accepted/rejected status of the response as return value of this function
-    } while (!manage_response(false, false));
+    if (!accessRegister(address, false, 0)) return false;
 
     // Update cached value
     lastReadRegisterValue = logic.rsp.paramValue;
@@ -227,11 +242,7 @@ namespace MMU3 {
       default: break; // Don't intercept any other register writes
     }
 
-    do {
-      logic.writeRegister(address, data); // we may signal the accepted/rejected status of the response as return value of this function
-    } while (!manage_response(false, false));
-
-    return true;
+    return accessRegister(address, true, data);
   }
 
   void MMU3::mmu_loop() {
@@ -943,7 +954,9 @@ namespace MMU3 {
 
     MARLIN_KEEPALIVE_STATE_IN_PROCESS;
 
-    Stopwatch nozzle_timer;
+    // Not a Stopwatch! Its state is static, shared with the print job timer.
+    millis_t cooldown_start = 0;
+    bool cooldown_timing = false;
 
     // Track the last reported progress so a responsive MMU that never finishes a
     // command (e.g., a Load that can't reach the FINDA) can be given up on.
@@ -958,20 +971,28 @@ namespace MMU3 {
       // - finished ok -> proceed with reading other commands
       safe_delay_keep_alive(0); // calls logicStep() and remembers its return status
 
+      if (tunePending) {
+        tunePending = false;
+        tuneIdlerStallguardThreshold();
+      }
+      TuneApplyPendingWrite();
+
       if (mmu_print_saved & SavedState::CooldownPending) {
-        if (!nozzle_timer.isRunning()) {
-          nozzle_timer.start();
+        if (!cooldown_timing) {
+          cooldown_timing = true;
+          cooldown_start = millis();
           LogEchoEvent(F("Cooling Timeout started"));
         }
-        else if (nozzle_timer.duration() > (PAUSE_PARK_NOZZLE_TIMEOUT * 1000UL)) { // mins->msec.
+        else if (ELAPSED(millis(), cooldown_start + SEC_TO_MS(PAUSE_PARK_NOZZLE_TIMEOUT))) {
+          cooldown_timing = false;
           mmu_print_saved &= ~(SavedState::CooldownPending);
           mmu_print_saved |= SavedState::Cooldown;
           thermal_setTargetHotend(0);
           LogEchoEvent(F("Heater cooldown"));
         }
       }
-      else if (nozzle_timer.isRunning()) {
-        nozzle_timer.stop();
+      else if (cooldown_timing) {
+        cooldown_timing = false;
         LogEchoEvent(F("Cooling timer stopped"));
       }
 

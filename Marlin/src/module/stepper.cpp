@@ -611,19 +611,26 @@ void Stepper::enable_axis(const AxisEnum axis) {
   TERN_(EXTENSIBLE_UI, ExtUI::onAxisEnabled(ExtUI::axis_to_axis_t(axis)));
 }
 
-// Power off the given axis stepper(s) and apply side-effects (e.g., mark the axis untrusted)
-static void _disable_axis_steppers(const AxisEnum axis) {
-  #define _CASE_DISABLE(N) case N##_AXIS: DISABLE_AXIS_##N(); break;
+/**
+ * Power off the given axis stepper(s).
+ * Unless power_only is set, apply the side-effects of losing power (e.g., mark the axis untrusted).
+ * These are applied even if SOFTWARE_DRIVER_ENABLE says the axis was already powered off by power_only.
+ */
+static void _disable_axis_steppers(const AxisEnum axis, const bool power_only) {
+  #define _CASE_POWER_OFF(N) case N##_AXIS: POWER_OFF_AXIS_##N(); break;
   switch (axis) {
-    MAIN_AXIS_MAP(_CASE_DISABLE)
+    MAIN_AXIS_MAP(_CASE_POWER_OFF)
     default: break;
   }
+  if (power_only) return;
+  motion.set_axis_untrusted(axis);
+  TERN_(HAS_Z_AXIS, if (axis == Z_AXIS) Z_POWER_LOST());
   TERN_(EXTENSIBLE_UI, ExtUI::onAxisDisabled(ExtUI::axis_to_axis_t(axis)));
 }
 
 // Axes sharing a just-disabled ENA pin are also powered off, so apply their side-effects too
-static void _disable_overlapping_axes(const ena_mask_t overlap) {
-  if (any_enable_overlap()) LOOP_NUM_AXES(a) if (TEST(overlap, a)) _disable_axis_steppers(AxisEnum(a));
+static void _disable_overlapping_axes(const ena_mask_t overlap, const bool power_only=false) {
+  if (any_enable_overlap()) LOOP_NUM_AXES(a) if (TEST(overlap, a)) _disable_axis_steppers(AxisEnum(a), power_only);
 }
 
 /**
@@ -640,8 +647,12 @@ static void _disable_overlapping_axes(const ena_mask_t overlap) {
  *       So we'd need to power off the off axis, then power on the on axis (for a microsecond).
  *       A global solution would keep a usage count when enabling or disabling a stepper, but this partially
  *       defeats the purpose of an on/off mask.
+ *
+ * @param axis        The axis to disable
+ * @param power_only  Just cut power, keeping the axis position (DISABLE_[XYZ...] between moves).
+ *                    Otherwise the axis position is no longer trusted (idle timeout, M18/M84).
  */
-bool Stepper::disable_axis(const AxisEnum axis) {
+bool Stepper::disable_axis(const AxisEnum axis, const bool power_only/*=false*/) {
   mark_axis_disabled(axis);
   TERN_(DWIN_LCD_PROUI, motion.set_axis_never_homed(axis)); // MRISCOC workaround: https://github.com/MarlinFirmware/Marlin/issues/23095
 
@@ -652,8 +663,8 @@ bool Stepper::disable_axis(const AxisEnum axis) {
   // toggle the ENA state that they all share.
   const bool can_disable = can_axis_disable(axis);
   if (can_disable) {
-    _disable_axis_steppers(axis);
-    _disable_overlapping_axes(enable_overlap[INDEX_OF_AXIS(axis)]);
+    _disable_axis_steppers(axis, power_only);
+    _disable_overlapping_axes(enable_overlap[INDEX_OF_AXIS(axis)], power_only);
   }
 
   return can_disable;
@@ -2163,7 +2174,6 @@ void Stepper::isr() {
                    if ((VALUE) <  7) dm[_AXIS(AXIS)] = false; \
               else if ((VALUE) >  7) dm[_AXIS(AXIS)] = true;  \
               page_step_state.sd[_AXIS(AXIS)] = VALUE;        \
-              page_step_state.bd[_AXIS(AXIS)] += VALUE;       \
             }while(0)
 
             #define PAGE_PULSE_PREP(AXIS) do{ \
@@ -2203,8 +2213,7 @@ void Stepper::isr() {
           #elif STEPPER_PAGE_FORMAT == SP_4x2_256
 
             #define PAGE_SEGMENT_UPDATE(AXIS, VALUE) \
-              page_step_state.sd[_AXIS(AXIS)] = VALUE; \
-              page_step_state.bd[_AXIS(AXIS)] += VALUE;
+              page_step_state.sd[_AXIS(AXIS)] = VALUE;
 
             #define PAGE_PULSE_PREP(AXIS) do{ \
               step_needed.set(_AXIS(AXIS), \
@@ -2235,11 +2244,8 @@ void Stepper::isr() {
 
           #elif STEPPER_PAGE_FORMAT == SP_4x1_512
 
-            #define PAGE_PULSE_PREP(AXIS, NBIT) do{            \
-              step_needed.set(_AXIS(AXIS), TEST(steps, NBIT)); \
-              if (step_needed.test(_AXIS(AXIS)))               \
-                page_step_state.bd[_AXIS(AXIS)]++;             \
-            }while(0)
+            #define PAGE_PULSE_PREP(AXIS, NBIT) \
+              step_needed.set(_AXIS(AXIS), TEST(steps, NBIT))
 
             uint8_t steps = page_step_state.page[page_step_state.segment_idx >> 1];
             if (page_step_state.segment_idx & 0x1) steps >>= 4;
@@ -2478,7 +2484,7 @@ void Stepper::isr() {
       #if MULTISTEPPING_LIMIT == 1
 
         // Just make sure the step rate is doable
-        NOMORE(step_rate, uint32_t(MAX_STEP_ISR_FREQUENCY_1X));
+        NOMORE(step_rate, max_step_isr_frequency_1x);
 
       #else
 
@@ -2636,23 +2642,6 @@ void Stepper::isr() {
     if (current_block) {
       // If current block is finished, reset pointer and finalize state
       if (step_events_completed >= step_event_count) {
-        #if ENABLED(DIRECT_STEPPING)
-          // Direct stepping is currently not ready for HAS_I_AXIS
-          #if STEPPER_PAGE_FORMAT == SP_4x4D_128
-            #define PAGE_SEGMENT_UPDATE_POS(AXIS) \
-              count_position[_AXIS(AXIS)] += page_step_state.bd[_AXIS(AXIS)] - 128 * 7;
-          #elif STEPPER_PAGE_FORMAT == SP_4x1_512 || STEPPER_PAGE_FORMAT == SP_4x2_256
-            #define PAGE_SEGMENT_UPDATE_POS(AXIS) \
-              count_position[_AXIS(AXIS)] += page_step_state.bd[_AXIS(AXIS)] * count_direction[_AXIS(AXIS)];
-          #endif
-
-          if (current_block->is_page()) {
-            PAGE_SEGMENT_UPDATE_POS(X);
-            PAGE_SEGMENT_UPDATE_POS(Y);
-            PAGE_SEGMENT_UPDATE_POS(Z);
-            PAGE_SEGMENT_UPDATE_POS(E);
-          }
-        #endif
         TERN_(HAS_FILAMENT_RUNOUT_DISTANCE, runout.block_completed(current_block));
         discard_current_block();
       }
@@ -2922,7 +2911,6 @@ void Stepper::isr() {
             page_step_state.segment_steps = 0;
             page_step_state.segment_idx = 0;
             page_step_state.page = page_manager.get_page(current_block->page_idx);
-            page_step_state.bd.reset();
 
             if (DirectStepping::Config::DIRECTIONAL)
               current_block->direction_bits = last_direction_bits;

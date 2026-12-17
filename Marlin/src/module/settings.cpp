@@ -2344,8 +2344,12 @@ void MarlinSettings::postprocess() {
             eeprom_error = ERR_EEPROM_CORRUPT;
             break;
           }
+          if (!validating && mesh_num_x == (GRID_MAX_POINTS_X) && mesh_num_y == (GRID_MAX_POINTS_Y)) {
+            // EEPROM data fits the current mesh
+            EEPROM_READ(bedlevel.z_values);
+          }
           else {
-            // EEPROM data is stale
+            // EEPROM data is stale, or being validated
             if (!validating) bedlevel.reset();
             for (uint16_t q = mesh_num_x * mesh_num_y; q--;) EEPROM_READ(dummyf);
           }
@@ -2428,6 +2432,11 @@ void MarlinSettings::postprocess() {
           #endif
             eeprom_error = ERR_EEPROM_CORRUPT;
             break;
+          }
+          if (!validating && grid_max_x == (GRID_MAX_POINTS_X) && grid_max_y == (GRID_MAX_POINTS_Y)) {
+            set_bed_leveling_enabled(false);
+            bedlevel.set_grid(spacing, start);
+            EEPROM_READ(bedlevel.z_values);            // 9 to 256 floats
           }
           else // EEPROM data is stale
         #endif // AUTO_BED_LEVELING_BILINEAR
@@ -4028,7 +4037,7 @@ void MarlinSettings::reset() {
   //
   // Power Monitor
   //
-  TERN_(POWER_MONITOR, power_monitor.reset());
+  TERN_(HAS_POWER_MONITOR, power_monitor.reset());
 
   //
   // LCD Contrast

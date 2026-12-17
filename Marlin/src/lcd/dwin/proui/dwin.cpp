@@ -1041,7 +1041,9 @@ void onClickSDItem() {
     }
   }
 #else // !SCROLL_LONG_FILENAMES
-  char shift_name[FILENAME_LENGTH + 1] = "";
+
+  char shift_name[MENU_CHAR_LIMIT + 1] = "";
+
 #endif
 
 void onDrawFileName(MenuItemClass* menuitem, int8_t line) {
@@ -1356,18 +1358,18 @@ void HMI_Init() {
 }
 
 void EachMomentUpdate() {
-  static millis_t next_var_update_ms = 0, next_rts_update_ms = 0, next_status_update_ms = 0;
+  static MTimeout24 var_update_timer, rts_update_timer, status_update_timer;
   const millis_t ms = millis();
 
   #if HAS_BACKLIGHT_TIMEOUT
-    if (ui.backlight_off_ms && ELAPSED(ms, ui.backlight_off_ms)) {
+    if (ui.backlight_timer.expiring(ms)) {
       TurnOffBacklight(); // Backlight off
-      ui.backlight_off_ms = 0;
+      ui.backlight_timer.cancel();
     }
   #endif
 
-  if (ELAPSED(ms, next_var_update_ms)) {
-    next_var_update_ms = ms + DWIN_VAR_UPDATE_INTERVAL;
+  if (var_update_timer.elapsed(ms)) {
+    var_update_timer.start(DWIN_VAR_UPDATE_INTERVAL, ms);
     FLIP(blink);
     update_variable();
     switch (checkkey) {
@@ -1406,20 +1408,20 @@ void EachMomentUpdate() {
 
   #if HAS_STATUS_MESSAGE_TIMEOUT
     bool did_expire = ui.status_reset_callback && (*ui.status_reset_callback)();
-    did_expire |= ui.status_message_expire_ms && ELAPSED(ms, ui.status_message_expire_ms);
+    did_expire |= ui.status_message_timer.expiring(ms);
     if (did_expire) ui.reset_status();
   #endif
 
-  if (ELAPSED(ms, next_status_update_ms)) {
-    next_status_update_ms = ms + DWIN_VAR_UPDATE_INTERVAL;
+  if (status_update_timer.elapsed(ms)) {
+    status_update_timer.start(DWIN_VAR_UPDATE_INTERVAL, ms);
     DWIN_DrawStatusMessage();
     #if ENABLED(SCROLL_LONG_FILENAMES)
       if (IsMenu(FileMenu)) { FileMenuIdle(); }
     #endif
   }
 
-  if (ELAPSED(ms, next_rts_update_ms)) {
-    next_rts_update_ms = ms + DWIN_UPDATE_INTERVAL;
+  if (rts_update_timer.elapsed(ms)) {
+    rts_update_timer.start(DWIN_UPDATE_INTERVAL, ms);
 
     if ((checkkey != Homing) TERN_(HAS_BED_PROBE, && (checkkey != Leveling))) {
       if (HMI_flag.printing_flag != Printing()) {

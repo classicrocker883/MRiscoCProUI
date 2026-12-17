@@ -103,7 +103,7 @@ void GcodeSuite::M3_M4(const bool is_M4) {
       #if ENABLED(CV_LASER_MODULE)
         cutter.menuPower = laser_device.power16_to_8(v);
       #else
-        cutter.menuPower = cutter.unitPower = TERN(LASER_POWER_TRAP, constrain( v, 0, CUTTER_POWER_MAX), cutter.power_to_range(v));
+        cutter.menuPower = cutter.unitPower = TERN(LASER_POWER_TRAP, constrain( v, 0, cutter.mpower_max()), cutter.power_to_range(v));
       #endif
     }
     else if (parser.seenval('O')) { // pwr in PWM units
@@ -131,6 +131,7 @@ void GcodeSuite::M3_M4(const bool is_M4) {
     #endif
   }
   else {
+    TERN_(SPINDLE_CHANGE_DIR, cutter.set_reverse(is_M4)); // Set direction first. May stop the spindle before reversing.
     cutter.set_enabled(true);
     get_s_power();
     cutter.apply_power(
@@ -142,7 +143,6 @@ void GcodeSuite::M3_M4(const bool is_M4) {
         cutter.unitPower > 0 ? 255 : 0
       #endif
     );
-    TERN_(SPINDLE_CHANGE_DIR, cutter.set_reverse(is_M4));
   }
 }
 

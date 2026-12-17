@@ -143,12 +143,6 @@ void WriteEeprom();
   void ReadEeprom();
 #endif
 void ResetEeprom();
-#if ALL(PROUI_TUNING_GRAPH, PROUI_ITEM_PLOT)
-  void dwinDrawPlot(tempcontrol_t result);
-  void drawHotendPlot();
-  void drawBedPlot();
-  void drawChamberPlot();
-#endif
 #if ENABLED(ENC_MENU_ITEM)
   void SetEncRateA();
   void SetEncRateB();
@@ -279,6 +273,15 @@ void DWIN_RebootScreen();
   void DWIN_LevelingStart();
   void DWIN_LevelingDone();
 #endif
+#if HAS_ESDIAG
+  void Draw_EndStopDiag();
+#endif
+#if ALL(PROUI_TUNING_GRAPH, PROUI_ITEM_PLOT)
+  void dwinDrawPlot(tempcontrol_t result);
+  void drawHotendPlot();
+  void drawBedPlot();
+  void drawChamberPlot();
+#endif
 
 // Menu drawing functions
 void Draw_Print_File_Menu();
@@ -288,9 +291,6 @@ void Draw_AdvancedSettings_Menu();
 void Draw_Prepare_Menu();
 void Draw_Move_Menu();
 void Draw_Tramming_Menu();
-#if HAS_ESDIAG
-  void Draw_EndStopDiag();
-#endif
 #if HAS_HOME_OFFSET
   void Draw_HomeOffset_Menu();
 #endif

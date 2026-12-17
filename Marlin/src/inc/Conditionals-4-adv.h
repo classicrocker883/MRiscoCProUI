@@ -1473,10 +1473,11 @@
   #define HAS_STATUS_MESSAGE_TIMEOUT 1
 #endif
 
-// Status message buffer size. STATUS_MESSAGE_SCROLLING allows a longer message.
+// Status message size, in characters (LENGTH) and buffer bytes (BYTES).
+// STATUS_MESSAGE_SCROLLING allows a longer message, such as a long filename.
 #if ANY(HAS_WIRED_LCD, DWIN_LCD_PROUI)
   #if ALL(HAS_MEDIA, STATUS_MESSAGE_SCROLLING)
-    #define MAX_MESSAGE_LENGTH _MAX(LONG_FILENAME_BYTES, LCD_WIDTH)
+    #define MAX_MESSAGE_LENGTH _MAX(LONG_FILENAME_CHARS, LCD_WIDTH)
     #define MAX_MESSAGE_BYTES _MAX(LONG_FILENAME_BYTES, MAX_LANG_CHARSIZE * (LCD_WIDTH))
   #else
     #define MAX_MESSAGE_LENGTH LCD_WIDTH
@@ -1899,6 +1900,11 @@
   #if ENABLED(POWER_MONITOR_CURRENT) && (ENABLED(POWER_MONITOR_VOLTAGE) || defined(POWER_MONITOR_FIXED_VOLTAGE))
     #define HAS_POWER_MONITOR_WATTS 1
   #endif
+#endif
+
+// If serial needs to be redirected to SD for any reason
+#if ENABLED(EXPORT_ACTIVE_SETTINGS)
+  #define SERIAL_2_FILE   // Dump serial output to file
 #endif
 
 // Flags for Case Light having a color property or a single pin

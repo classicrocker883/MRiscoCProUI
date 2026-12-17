@@ -536,6 +536,8 @@
   #define _LCD_CONTRAST_INIT 128
 #elif ENABLED(EMOTION_TECH_LCD)
   #define _LCD_CONTRAST_INIT 140
+#elif ENABLED(ZORTRAX_M200_OLED_PANEL)
+  #define _LCD_CONTRAST_INIT 159
 #elif IS_TFTGLCD_PANEL
   #define _LCD_CONTRAST_INIT 250
 #endif
@@ -761,36 +763,35 @@
 
 #if HAS_MAX_TC
 
-  // Software SPI - enable if MISO/SCK are defined.
-  #if TEMP_SENSOR_IS_ANY_MAX_TC(0) && DISABLED(TEMP_SENSOR_0_FORCE_HW_SPI) && PINS_EXIST(TEMP_0_MISO, TEMP_0_SCK)
-    #if TEMP_SENSOR_0_IS_MAX31865 && !PIN_EXISTS(TEMP_0_MOSI)
-      #error "TEMP_SENSOR_0 MAX31865 requires TEMP_0_MOSI_PIN defined for Software SPI. To use Hardware SPI instead, undefine MISO/SCK or enable TEMP_SENSOR_0_FORCE_HW_SPI."
-    #else
-      #define TEMP_SENSOR_0_HAS_SPI_PINS 1
+  #if DISABLED(TEMP_SENSOR_FORCE_HW_SPI)
+    // Software SPI - enable if MISO/SCK are defined.
+    #if TEMP_SENSOR_IS_ANY_MAX_TC(0) && PINS_EXIST(TEMP_0_MISO, TEMP_0_SCK)
+      #if TEMP_SENSOR_0_IS_MAX31865 && !PIN_EXISTS(TEMP_0_MOSI)
+        #error "TEMP_SENSOR_0 MAX31865 requires TEMP_0_MOSI_PIN defined for Software SPI. To use Hardware SPI instead, undefine MISO/SCK or enable TEMP_SENSOR_FORCE_HW_SPI."
+      #else
+        #define TEMP_SENSOR_0_HAS_SPI_PINS 1
+      #endif
     #endif
-  #endif
-
-  #if TEMP_SENSOR_IS_ANY_MAX_TC(1) && DISABLED(TEMP_SENSOR_1_FORCE_HW_SPI) && PINS_EXIST(TEMP_1_MISO, TEMP_1_SCK)
-    #if TEMP_SENSOR_1_IS_MAX31865 && !PIN_EXISTS(TEMP_1_MOSI)
-      #error "TEMP_SENSOR_1 MAX31865 requires TEMP_1_MOSI_PIN defined for Software SPI. To use Hardware SPI instead, undefine MISO/SCK or enable TEMP_SENSOR_1_FORCE_HW_SPI."
-    #else
-      #define TEMP_SENSOR_1_HAS_SPI_PINS 1
+    #if TEMP_SENSOR_IS_ANY_MAX_TC(1) && PINS_EXIST(TEMP_1_MISO, TEMP_1_SCK)
+      #if TEMP_SENSOR_1_IS_MAX31865 && !PIN_EXISTS(TEMP_1_MOSI)
+        #error "TEMP_SENSOR_1 MAX31865 requires TEMP_1_MOSI_PIN defined for Software SPI. To use Hardware SPI instead, undefine MISO/SCK or enable TEMP_SENSOR_FORCE_HW_SPI."
+      #else
+        #define TEMP_SENSOR_1_HAS_SPI_PINS 1
+      #endif
     #endif
-  #endif
-
-  #if TEMP_SENSOR_IS_ANY_MAX_TC(2) && DISABLED(TEMP_SENSOR_2_FORCE_HW_SPI) && PINS_EXIST(TEMP_2_MISO, TEMP_2_SCK)
-    #if TEMP_SENSOR_2_IS_MAX31865 && !PIN_EXISTS(TEMP_2_MOSI)
-      #error "TEMP_SENSOR_2 MAX31865 requires TEMP_2_MOSI_PIN defined for Software SPI. To use Hardware SPI instead, undefine MISO/SCK or enable TEMP_SENSOR_2_FORCE_HW_SPI."
-    #else
-      #define TEMP_SENSOR_2_HAS_SPI_PINS 1
+    #if TEMP_SENSOR_IS_ANY_MAX_TC(2) && PINS_EXIST(TEMP_2_MISO, TEMP_2_SCK)
+      #if TEMP_SENSOR_2_IS_MAX31865 && !PIN_EXISTS(TEMP_2_MOSI)
+        #error "TEMP_SENSOR_2 MAX31865 requires TEMP_2_MOSI_PIN defined for Software SPI. To use Hardware SPI instead, undefine MISO/SCK or enable TEMP_SENSOR_FORCE_HW_SPI."
+      #else
+        #define TEMP_SENSOR_2_HAS_SPI_PINS 1
+      #endif
     #endif
-  #endif
-
-  #if (TEMP_SENSOR_IS_MAX_TC(BED)) && DISABLED(TEMP_SENSOR_BED_FORCE_HW_SPI) && PINS_EXIST(TEMP_BED_MISO, TEMP_BED_SCK)
-    #if TEMP_SENSOR_BED_IS_MAX31865 && !PIN_EXISTS(TEMP_BED_MOSI)
-      #error "TEMP_SENSOR_BED MAX31865 requires TEMP_BED_MOSI_PIN defined for Software SPI. To use Hardware SPI instead, undefine MISO/SCK or enable TEMP_SENSOR_BED_FORCE_HW_SPI."
-    #else
-      #define TEMP_SENSOR_BED_HAS_SPI_PINS 1
+    #if TEMP_SENSOR_IS_MAX_TC(BED) && PINS_EXIST(TEMP_BED_MISO, TEMP_BED_SCK)
+      #if TEMP_SENSOR_BED_IS_MAX31865 && !PIN_EXISTS(TEMP_BED_MOSI)
+        #error "TEMP_SENSOR_BED MAX31865 requires TEMP_BED_MOSI_PIN defined for Software SPI. To use Hardware SPI instead, undefine MISO/SCK or enable TEMP_SENSOR_FORCE_HW_SPI."
+      #else
+        #define TEMP_SENSOR_BED_HAS_SPI_PINS 1
+      #endif
     #endif
   #endif
 
@@ -2826,17 +2827,6 @@
   #define HAS_CONTROLLER_FAN 1
 #endif
 
-#if HAS_CONTROLLER_FAN
-  #if ENABLED(CONTROLLER_FAN_USE_BOARD_TEMP)
-    #define HAS_CONTROLLER_FAN_BOARD_TEMP_TRIGGER 1
-    #ifndef CONTROLLER_FAN_TRIGGER_TEMP
-      #define CONTROLLER_FAN_TRIGGER_TEMP 30
-    #endif
-  #else
-    #undef CONTROLLER_FAN_TRIGGER_TEMP
-  #endif
-#endif
-
 /**
  * Up to 12 PWM fans
  */
@@ -3010,7 +3000,7 @@
 #if ENABLED(FREEZE_FEATURE) && DISABLED(NO_FREEZE_PIN) && !PIN_EXISTS(FREEZE) && PIN_EXISTS(KILL)
   #define FREEZE_PIN KILL_PIN
   #define FREEZE_STOLE_KILL_PIN_WARNING 1
-#elif PIN_EXISTS(KILL) && TERN1(HAS_FREEZE_PIN, KILL_PIN != FREEZE_PIN)
+#elif PIN_EXISTS(KILL) && !(ENABLED(FREEZE_FEATURE) && DISABLED(NO_FREEZE_PIN) && KILL_PIN == FREEZE_PIN)
   #define HAS_KILL 1
 #endif
 #if PIN_EXISTS(HOME)
@@ -3335,6 +3325,11 @@
   #define SWITCHING_TOOLHEAD_DOCK_DIR ((SWITCHING_TOOLHEAD_Y_POS) < ((Y_MIN_POS) + (Y_MAX_POS)) * 0.5f ? 1 : -1)
 #endif
 
+// Switching Toolhead (servo) with tools lowered into the docks from above
+#if ENABLED(SWITCHING_TOOLHEAD) && defined(SWITCHING_TOOLHEAD_Z_CLEAR)
+  #define SWITCHING_TOOLHEAD_DOCK_VERTICAL 1
+#endif
+
 /**
  * Only constrain Z on DELTA / TPARA machines.
  * SCARA can also constrain XY to the bed bounds.
@@ -3614,29 +3609,8 @@
 #endif
 
 #if HAS_WIRED_LCD
-  // Get LCD character width/height, which may be overridden by pins, configs, etc.
-  #ifndef LCD_WIDTH
-    #if HAS_MARLINUI_U8GLIB
-      #define LCD_WIDTH 21
-    #elif IS_DWIN_MARLINUI
-      // Defined by header
-    #elif HAS_GRAPHICAL_TFT
-      #define LCD_WIDTH ((TFT_WIDTH) / TERN(TFT_FONT_LARGE, 20, 16))
-    #else
-      #define LCD_WIDTH TERN(IS_ULTIPANEL, 20, 16)
-    #endif
-  #endif
-  #ifndef LCD_HEIGHT
-    #if HAS_MARLINUI_U8GLIB
-      #define LCD_HEIGHT 5
-    #elif IS_DWIN_MARLINUI
-      // Defined by header
-    #else
-      #define LCD_HEIGHT TERN(IS_ULTIPANEL, 4, 2)
-    #endif
-  #endif
   // Galaxy UI: TFT backlight brightness is set in the UI and saved with M500
-  #if ALL(NOVIN3DP_GALAXY_UI, TFT_COLOR_UI) && PIN_EXISTS(TFT_BACKLIGHT) && !defined(HAS_LCD_BRIGHTNESS)
+  #if !defined(HAS_LCD_BRIGHTNESS) && ALL(NOVIN3DP_GALAXY_UI, TFT_COLOR_UI) && PIN_EXISTS(TFT_BACKLIGHT)
     #define HAS_LCD_BRIGHTNESS 1
   #endif
   // Prepare the LCD to show the bootscreen early in setup
