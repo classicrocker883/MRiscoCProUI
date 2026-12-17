@@ -3,6 +3,7 @@
 # configuration.py
 # Apply options from config.ini to the existing Configuration headers
 #
+
 import re, os, shutil, subprocess, configparser, datetime
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
@@ -172,7 +173,7 @@ def default_configurations_branch():
         branch = f"pr-{pr_number}"
         if configurations_branch_exists(branch):
             return branch
-    return "2026-October"
+    return "2026-November"
 
 # Fetch configuration files from GitHub given the path.
 # Return True if any files were fetched.
